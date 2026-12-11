@@ -9,11 +9,12 @@ Non-custodial · Local-first · ISO 20022 · TypeScript
 [![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![ISO 20022](https://img.shields.io/badge/ISO_20022-camt.053%20%2F%20054-0E7490)
-![Status](https://img.shields.io/badge/status-development-64748B)
+![License](https://img.shields.io/badge/license-MIT-2563eb)
+![Status](https://img.shields.io/badge/status-hardening%20review-64748B)
 
 </div>
 
-> **Publication status:** This repository currently contains the documentation and architecture assets. The reviewed source archive and lockfile are prepared separately for the subsequent source import. Installation commands below apply to the complete source distribution.
+> **Publication status:** The documentation and animated architecture are published. The reviewed v1.0.0 source distribution is prepared for import but not yet present on this branch. The commands below apply to that distribution. Build, tests and live-chain integrations have not been independently verified.
 
 <p align="center"><img src="docs/assets/treasury-flow.svg" alt="Animated treasury reconciliation architecture" width="100%"></p>
 
@@ -30,8 +31,8 @@ USDC2CAMT bridges that gap without taking custody of treasury funds. It is an ad
 | Attribution | Deterministic EVM CREATE2 addresses and Solana Pay Base58 references; unmatched inflows enter suspense |
 | Chain ingestion | EVM transfer logs in batches of at most 100 blocks; configured token and audit contract filtering |
 | Reconciliation | Integer minor units, explicit principal and gas accounting, opening/closing balance invariant |
-| Screening | Local address snapshots, optional two-hop graph provider, direct block and review verdicts |
-| Reporting | camt.053 v08/v06/v02, camt.054 and QBO/OFX 2.2 serialization |
+| Screening | Local address snapshots, explicit demo policy, EVM RPC / HTTP two-hop providers, direct block and review verdicts |
+| Reporting | camt.053 v08/v06/v02, camt.054 and QBO/OFX 2.2 serialization; default xmllint validation against bundled XSDs |
 | Payout staging | Read-only pain.001 parsing, transfer calldata and Safe/Paymaster staging metadata |
 | Passport | Zod-validated legal-person IVMS101-style payload, AOPP/EIP-712 proof and TRP 3.2.1 client |
 | Agent interface | MCP server over stdio; local SQLite state for attribution and statement records |
@@ -64,7 +65,7 @@ A mismatch aborts reconciliation. For an offline replay, observed balances come 
 
 ## Quick start
 
-Requires Node.js 22 recommended (package engine: >=18.18), npm and the complete source distribution. Native SQLite may require build tooling on unsupported platforms.
+Requires Node.js 22 recommended (package engine: >=18.18), npm, xmllint (libxml2-utils on Ubuntu or libxml2 on macOS), and the complete source distribution. Native SQLite may require build tooling on unsupported platforms.
 
 ```bash
 npm ci
@@ -80,8 +81,8 @@ Run from the source directory. These use sample files only; no live wallet fundi
 ```bash
 node dist/cli.js init --config out/tenant.json --db out/state.sqlite --force
 node dist/cli.js deposit-addr --invoice INV-2026-0485 --amount 48500.00 --config out/tenant.json --db out/state.sqlite
-node dist/cli.js stage-payout --pain001 fixtures/sample_pain001.xml --config out/tenant.json --sanctions fixtures/sanctions_snapshot.json --out out/staged_payout.json
-node dist/cli.js close --config out/tenant.json --sanctions fixtures/sanctions_snapshot.json --ledger fixtures/demo_period_events.json --dialect camt053v8 --out-xml out/statement.camt053.v08.xml --out-qbo out/statement.qbo --db out/state.sqlite
+node dist/cli.js stage-payout --pain001 fixtures/sample_pain001.xml --config out/tenant.json --sanctions fixtures/sanctions_snapshot.json --allow-demo-sanctions --out out/staged_payout.json
+node dist/cli.js close --config out/tenant.json --sanctions fixtures/sanctions_snapshot.json --allow-demo-sanctions --ledger fixtures/demo_period_events.json --dialect camt053v8 --out-xml out/statement.camt053.v08.xml --out-qbo out/statement.qbo --db out/state.sqlite
 ```
 
 Expected outputs: staged payout JSON, XML bank statement, QBO file and SQLite state. The amounts above describe the supplied fixture; they are not a live verification result.
@@ -109,6 +110,8 @@ src/
   passport.ts          Identity proof and TRP transport
   pain001.ts           Payout staging
   serializers/         camt XML and QBO/OFX
+  validators/          xmllint validation wrapper
+schemas/               Bundled XSDs (official equivalence unverified)
   db.ts                Local SQLite state
   cli.ts / mcp.ts      Operator and agent interfaces
 fixtures/              Demonstration inputs
@@ -121,11 +124,11 @@ tests/                 Vitest coverage
 - Verify deployed token contracts, CREATE2 factory/init-code and recipient ownership independently before use.
 - Replace demo sanctions snapshots with authoritative, current data and configure a real graph provider where required.
 - Validate generated XML against the target XSD and importing institution; serializer output is not proof of bank certification.
-- Never pass production wallet keys through the existing CLI key argument. Use a reviewed external signer integration before production.
+- Signing keys are loaded through environment variables, permission-checked files or stdin, not raw CLI arguments. Prefer a reviewed external signer for production.
 - Keep payment signing, broadcasting and two-hop review outside automated agent authority.
 - Confirm chain finality, RPC reliability, token decimals, fee currency and payment routing in integration testing.
 
-No license was supplied in the source archive; do not infer redistribution or commercial-use rights from public visibility.
+MIT licensed — see [LICENSE](LICENSE). See [hardening review](docs/HARDENING.md) for remaining verification requirements.
 
 ---
 

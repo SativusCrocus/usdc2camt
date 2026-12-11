@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+.env
+.env.*
+!.env.example
+out/
+coverage/
+*.pem
+*.key
+*.p12
+*.pfx
