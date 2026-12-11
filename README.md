@@ -1,18 +1,23 @@
-<div align="center">
+<p align="center">
+  <img src="docs/assets/hero-banner.svg" alt="USDC2CAMT — from stablecoin treasury to reconciled financial statements" width="100%">
+</p>
 
-# USDC2CAMT
+<h1 align="center">USDC2CAMT</h1>
 
-**Stablecoin treasury → reconciled financial statements**
+<p align="center">
+  <a href="docs/ARCHITECTURE.md"><b>Architecture</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="docs/HARDENING.md"><b>Hardening review</b></a> ·
+  <a href="SECURITY.md"><b>Security</b></a>
+</p>
 
-Non-custodial · Local-first · ISO 20022 · TypeScript
-
-[![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
-![ISO 20022](https://img.shields.io/badge/ISO_20022-camt.053%20%2F%20054-0E7490)
-![License](https://img.shields.io/badge/license-MIT-2563eb)
-![Status](https://img.shields.io/badge/status-hardening%20review-64748B)
-
-</div>
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-22-339933?logo=node.js&amp;logoColor=white" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript 5.8">
+  <img src="https://img.shields.io/badge/ISO_20022-camt.053%20%2F%20054-0E7490" alt="ISO 20022">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2563eb" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/status-hardening%20review-64748B" alt="Hardening review">
+</p>
 
 > **Publication status:** The documentation and animated architecture are published. The reviewed v1.0.0 source distribution is prepared for import but not yet present on this branch. The commands below apply to that distribution. Build, tests and live-chain integrations have not been independently verified.
 
