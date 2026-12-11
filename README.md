@@ -1,0 +1,132 @@
+<div align="center">
+
+# USDC2CAMT
+
+**Stablecoin treasury → reconciled financial statements**
+
+Non-custodial · Local-first · ISO 20022 · TypeScript
+
+[![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
+![ISO 20022](https://img.shields.io/badge/ISO_20022-camt.053%20%2F%20054-0E7490)
+![Status](https://img.shields.io/badge/status-development-64748B)
+
+</div>
+
+> **Publication status:** This repository currently contains the documentation and architecture assets. The reviewed source archive and lockfile are prepared separately for the subsequent source import. Installation commands below apply to the complete source distribution.
+
+<p align="center"><img src="docs/assets/treasury-flow.svg" alt="Animated treasury reconciliation architecture" width="100%"></p>
+
+## The problem
+
+Self-hosted stablecoin treasuries produce blockchain events rather than traditional bank statements. Finance teams still need invoice attribution, opening and closing balances, fee breakdowns, sanctions review evidence and accounting-system exports.
+
+USDC2CAMT bridges that gap without taking custody of treasury funds. It is an adapter, not a bank, payment processor, compliance certification or guarantee of ERP acceptance.
+
+## Capability map
+
+| Layer | Implementation in the source distribution |
+| :--- | :--- |
+| Attribution | Deterministic EVM CREATE2 addresses and Solana Pay Base58 references; unmatched inflows enter suspense |
+| Chain ingestion | EVM transfer logs in batches of at most 100 blocks; configured token and audit contract filtering |
+| Reconciliation | Integer minor units, explicit principal and gas accounting, opening/closing balance invariant |
+| Screening | Local address snapshots, optional two-hop graph provider, direct block and review verdicts |
+| Reporting | camt.053 v08/v06/v02, camt.054 and QBO/OFX 2.2 serialization |
+| Payout staging | Read-only pain.001 parsing, transfer calldata and Safe/Paymaster staging metadata |
+| Passport | Zod-validated legal-person IVMS101-style payload, AOPP/EIP-712 proof and TRP 3.2.1 client |
+| Agent interface | MCP server over stdio; local SQLite state for attribution and statement records |
+
+## Architecture
+
+The reconciliation engine operates on the configured token and watched addresses. A provider can supply EVM RPC data or deterministic fixture data. The Solana Pay reference helper is not a full Solana chain watcher.
+
+<p align="center"><img src="docs/assets/payout-flow.svg" alt="Animated payout staging and compliance workflow" width="100%"></p>
+
+The diagram describes staging, not an executed payment. Direct sanctions hits are blocked; a two-hop review verdict requires operator review before any downstream signing. See [architecture and trust boundaries](docs/ARCHITECTURE.md) and the [security policy](SECURITY.md).
+
+## Deterministic example
+
+| Movement | Amount (USD) |
+| :--- | ---: |
+| Opening balance (OPBD) | 100,000.00 |
+| Inbound invoice | +48,500.00 |
+| Outbound principal | −12,000.00 |
+| Paymaster fee | −0.01 |
+| Closing balance (CLBD) | **136,499.99** |
+
+The balance assertion is performed using integer token units rather than floating-point arithmetic:
+
+```text
+OPBD + credits − debit principal − gas = CLBD = observed closing balance
+```
+
+A mismatch aborts reconciliation. For an offline replay, observed balances come from the fixture provider, not a live chain.
+
+## Quick start
+
+Requires Node.js 22 recommended (package engine: >=18.18), npm and the complete source distribution. Native SQLite may require build tooling on unsupported platforms.
+
+```bash
+npm ci
+npm run typecheck
+npm run build
+npm test
+```
+
+### Four-command offline demo
+
+Run from the source directory. These use sample files only; no live wallet funding or real credentials are required.
+
+```bash
+node dist/cli.js init --config out/tenant.json --db out/state.sqlite --force
+node dist/cli.js deposit-addr --invoice INV-2026-0485 --amount 48500.00 --config out/tenant.json --db out/state.sqlite
+node dist/cli.js stage-payout --pain001 fixtures/sample_pain001.xml --config out/tenant.json --sanctions fixtures/sanctions_snapshot.json --out out/staged_payout.json
+node dist/cli.js close --config out/tenant.json --sanctions fixtures/sanctions_snapshot.json --ledger fixtures/demo_period_events.json --dialect camt053v8 --out-xml out/statement.camt053.v08.xml --out-qbo out/statement.qbo --db out/state.sqlite
+```
+
+Expected outputs: staged payout JSON, XML bank statement, QBO file and SQLite state. The amounts above describe the supplied fixture; they are not a live verification result.
+
+## CLI surface
+
+| Command | Purpose |
+| :--- | :--- |
+| `init` | Initialize local configuration and state |
+| `deposit-addr` | Compute invoice-specific deposit address/reference |
+| `stage-payout` | Parse and stage payment instructions |
+| `close` | Reconcile a period and emit statements |
+| `passport` | Generate a legal-person compliance passport |
+| `mcp` | Start the stdio MCP server |
+
+Use `node dist/cli.js <command> --help` for options.
+
+## Source layout
+
+```text
+src/
+  attribution.ts       Invoice routing
+  watcher.ts           EVM ingestion and balance invariant
+  sanctions.ts         Local screening and graph hook
+  passport.ts          Identity proof and TRP transport
+  pain001.ts           Payout staging
+  serializers/         camt XML and QBO/OFX
+  db.ts                Local SQLite state
+  cli.ts / mcp.ts      Operator and agent interfaces
+fixtures/              Demonstration inputs
+tests/                 Vitest coverage
+.github/workflows/     CI definition
+```
+
+## Operational readiness
+
+- Verify deployed token contracts, CREATE2 factory/init-code and recipient ownership independently before use.
+- Replace demo sanctions snapshots with authoritative, current data and configure a real graph provider where required.
+- Validate generated XML against the target XSD and importing institution; serializer output is not proof of bank certification.
+- Never pass production wallet keys through the existing CLI key argument. Use a reviewed external signer integration before production.
+- Keep payment signing, broadcasting and two-hop review outside automated agent authority.
+- Confirm chain finality, RPC reliability, token decimals, fee currency and payment routing in integration testing.
+
+No license was supplied in the source archive; do not infer redistribution or commercial-use rights from public visibility.
+
+---
+
+<p align="center"><strong>USDC2CAMT</strong> · Reconciliation before representation.</p>
