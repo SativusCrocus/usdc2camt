@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="docs/ARCHITECTURE.md"><b>Architecture</b></a> ·
+  <a href="#treasury-workspace-preview"><b>Web workspace</b></a> ·
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="docs/HARDENING.md"><b>Hardening review</b></a> ·
   <a href="SECURITY.md"><b>Security</b></a>
@@ -19,9 +20,21 @@
   <img src="https://img.shields.io/badge/status-hardening%20review-64748B" alt="Hardening review">
 </p>
 
-> **Publication status:** The documentation and animated architecture are published. The reviewed v1.0.0 source distribution is prepared for import but not yet present on this branch. The commands below apply to that distribution. Build, tests and live-chain integrations have not been independently verified.
+> **Publication status:** The documentation, animated architecture and standalone treasury workspace preview are published. The core TypeScript reconciliation engine and dependency lockfile are not yet imported. The preview is not a production reconciliation, compliance or payment service.
 
 <p align="center"><img src="docs/assets/treasury-flow.svg" alt="Animated treasury reconciliation architecture" width="100%"></p>
+
+## Treasury workspace preview
+
+The responsive 2030-inspired browser workspace provides an illustrative treasury, ledger search and direction filters, light/dark themes, sample camt.053/QBO previews, offline illustrative CREATE2 computation and a public balance-only lookup.
+
+```bash
+git clone https://github.com/SativusCrocus/usdc2camt.git
+cd usdc2camt
+node --experimental-strip-types web/server.ts
+```
+
+Open http://127.0.0.1:3000 using Node.js 22. No npm install is needed for this standalone preview. Checkout is disabled until server-side entitlement verification exists. Read [workspace capabilities and test results](web/WORKSPACE.md).
 
 ## The problem
 
